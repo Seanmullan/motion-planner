@@ -3,11 +3,9 @@ name: MacOS
 on:
   push:
     branches:
-      - master
       - main
   pull_request:
     branches:
-      - master
       - main
 
 env:
@@ -17,22 +15,38 @@ env:
 jobs:
   build:
     runs-on: macos-latest
+    name: Build and Test on MacOS
 
     steps:
       - uses: actions/checkout@v3
 
-      - uses: actions/cache@v3
+      - name: Cache CPM
+        uses: actions/cache@v3
         with:
           path: "**/cpm_modules"
           key: ${{ github.workflow }}-cpm-modules-${{ hashFiles('**/CMakeLists.txt', '**/*.cmake') }}
 
-      - name: configure
+      - name: Cache Homebrew
+        uses: actions/cache@v3
+        with:
+          path: |
+            /usr/local/Homebrew
+            /usr/local/Cellar
+            /usr/local/bin/brew
+          key: homebrew-cache-${{ runner.os }}-${{ hashFiles('.github/workflows/macos.yml') }}
+
+      - name: Install Boost
+        run: |
+          brew update
+          brew install boost
+
+      - name: Configure
         run: cmake -Stest -Bbuild -DCMAKE_BUILD_TYPE=Debug
 
-      - name: build
+      - name: Build
         run: cmake --build build -j4
 
-      - name: test
+      - name: Test
         run: |
           cd build
           ctest --build-config Debug

@@ -4,20 +4,20 @@
 
 namespace motion_planner {
 
+/**
+ * @brief Motion Planner
+ */
+class MotionPlanner {
+public:
   /**
-   * @brief Motion Planner
+   * @brief Creates a new motion_planner
    */
-  class MotionPlanner {
-  public:
-    /**
-     * @brief Creates a new motion_planner
-     */
-    MotionPlanner();
+  MotionPlanner();
 
-    /**
-     * @brief Plan
-     */
-    void plan() const;
-  };
+  /**
+   * @brief Plan
+   */
+  void plan() const;
+};
 
 }  // namespace motion_planner

@@ -62,6 +62,11 @@ add_executable(MotionPlannerBenchmarks ${BENCHMARK_SOURCES})
 target_link_libraries(MotionPlannerBenchmarks PRIVATE MotionPlanner benchmark::benchmark)
 target_compile_options(MotionPlannerBenchmarks PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
 
+# --- Scripts ---
+add_executable(GenerateSplineLatticeData scripts/generate_spline_lattice_data.cpp)
+target_link_libraries(GenerateSplineLatticeData PRIVATE MotionPlanner)
+target_compile_options(GenerateSplineLatticeData PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
+
 # --- Package Info (optional install logic) ---
 string(TOLOWER ${PROJECT_NAME}/version.h VERSION_HEADER_LOCATION)
 packageProject(

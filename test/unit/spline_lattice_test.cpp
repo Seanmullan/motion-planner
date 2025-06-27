@@ -1,9 +1,6 @@
 #include <gtest/gtest.h>
 #include <motion_planner/geometry/spline_lattice.h>
 
-#include <fstream>
-#include <iomanip>
-
 using namespace motion_planner;
 using namespace motion_planner::geometry;
 

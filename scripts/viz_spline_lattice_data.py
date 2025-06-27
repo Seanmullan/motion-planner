@@ -17,7 +17,9 @@ def load_splines(path):
             splines.append((x, y))
     return splines
 
-splines = load_splines("splines.csv")
+splines = load_splines("spline_lattice_data.csv")
+
+plt.figure(figsize=(12, 8), dpi=150)
 
 for x, y in splines:
     plt.plot(x, y)

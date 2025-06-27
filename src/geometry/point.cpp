@@ -35,6 +35,10 @@ const double& Point::operator[](std::size_t i) const {
   throw std::out_of_range("Point index out of range");
 }
 
+double Point::normalize() const {
+  return std::atan2(y, x);
+}
+
 std::size_t Point::size() const {
   return 2;
 }

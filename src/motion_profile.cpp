@@ -4,30 +4,30 @@
 
 namespace motion_planner {
 
-std::optional<MotionProfile> ComputeMotionProfile(const MotionProfileConfig& config, double v0, double a0, double dt,
-                                                  const std::vector<double>& jerk_profile) {
+std::vector<MotionProfileNode> ComputeMotionProfileNodes(const MotionProfileConfig& config, double v0, double a0,
+                                                         double dt, const std::vector<double>& jerk_profile) {
   size_t steps = jerk_profile.size();
-  MotionProfile profile(steps + 1);
+  std::vector<MotionProfileNode> profile(steps + 1);
 
-  profile[0] = {0.0, v0, a0, jerk_profile[0]};
+  profile[0] = {0.0, 0.0, v0, a0, jerk_profile[0]};
 
   for (size_t i = 0; i < steps; ++i) {
     double j = jerk_profile[i];
     double a_next = profile[i].acceleration + j * dt;
 
     if (a_next < config.min_acceleration || a_next > config.max_acceleration) {
-      return std::nullopt;
+      return {};
     }
 
     double v_next = profile[i].velocity + profile[i].acceleration * dt + 0.5 * j * dt * dt;
     if (v_next < config.min_velocity || v_next > config.max_velocity) {
-      return std::nullopt;
+      return {};
     }
 
     double x_next = profile[i].position + profile[i].velocity * dt + 0.5 * profile[i].acceleration * dt * dt
                     + (1.0 / 6.0) * j * dt * dt * dt;
 
-    profile[i + 1] = {x_next, v_next, a_next, j};
+    profile[i + 1] = {dt * i, x_next, v_next, a_next, j};
   }
 
   profile.back().jerk = profile[steps - 1].jerk;
@@ -35,9 +35,8 @@ std::optional<MotionProfile> ComputeMotionProfile(const MotionProfileConfig& con
   return profile;
 }
 
-std::vector<MotionProfile> ComputeMotionProfilesForMode(const MotionProfileConfig& config, double v0, double a0,
-                                                        double dt, double duration, int num_profiles,
-                                                        MotionProfileMode mode) {
+std::vector<MotionProfile> ComputeMotionProfiles(const MotionProfileConfig& config, MotionProfileMode mode, double v0,
+                                                 double a0, double dt, double duration, int num_profiles) {
   size_t steps = static_cast<size_t>(duration / dt);
   size_t phase = steps / 3;
 
@@ -70,9 +69,9 @@ std::vector<MotionProfile> ComputeMotionProfilesForMode(const MotionProfileConfi
         throw std::invalid_argument("Invalid mode");
     }
 
-    auto profile = ComputeMotionProfile(config, v0, a0, dt, jerk);
-    if (profile) {
-      results.push_back(std::move(*profile));
+    const auto profile = ComputeMotionProfileNodes(config, v0, a0, dt, jerk);
+    if (!profile.empty()) {
+      results.push_back({profile, mode});
     }
   }
 

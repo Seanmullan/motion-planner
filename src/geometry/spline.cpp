@@ -22,6 +22,10 @@ public:
     return spline_.max_parameter();
   }
 
+  Point Prime(double s) const {
+    return spline_.prime(s);
+  }
+
 private:
   boost::math::catmull_rom<Point, Points> spline_;
 };
@@ -41,6 +45,10 @@ Point Spline::operator()(double s) const {
 
 double Spline::MaxParameter() const {
   return impl_->MaxParameter();
+}
+
+Point Spline::Prime(double s) const {
+  return impl_->Prime(s);
 }
 
 }  // namespace geometry

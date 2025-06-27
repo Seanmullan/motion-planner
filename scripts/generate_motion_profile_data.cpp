@@ -10,8 +10,8 @@ void WriteProfilesToCSV(const std::string& filename, const MotionProfile& profil
                         int profile_id) {
   std::ofstream file(filename, std::ios::app);
 
-  for (size_t i = 0; i < profile.size(); ++i) {
-    const auto& p = profile[i];
+  for (size_t i = 0; i < profile.profile.size(); ++i) {
+    const auto& p = profile.profile[i];
     double time = i * dt;
     file << mode << "," << profile_id << "," << time << "," << p.position << "," << p.velocity << "," << p.acceleration
          << "," << p.jerk << "\n";
@@ -46,7 +46,7 @@ int main() {
                {MotionProfileMode::Constant, "constant"}};
 
   for (const auto& m : modes) {
-    auto profiles = ComputeMotionProfilesForMode(config, v0, a0, dt, duration, num_profiles, m.mode);
+    auto profiles = ComputeMotionProfiles(config, m.mode, v0, a0, dt, duration, num_profiles);
     for (size_t i = 0; i < profiles.size(); ++i) {
       WriteProfilesToCSV(filename, profiles[i], dt, m.name, static_cast<int>(i));
     }

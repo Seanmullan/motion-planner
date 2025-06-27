@@ -21,6 +21,8 @@ struct Point {
   double& operator[](std::size_t i);
   const double& operator[](std::size_t i) const;
 
+  double normalize() const;
+
   std::size_t size() const;
 
   using value_type = double;

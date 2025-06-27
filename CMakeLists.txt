@@ -71,6 +71,10 @@ add_executable(GenerateMotionProfileData scripts/generate_motion_profile_data.cp
 target_link_libraries(GenerateMotionProfileData PRIVATE MotionPlanner)
 target_compile_options(GenerateMotionProfileData PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
 
+add_executable(GenerateTrajectoryData scripts/generate_trajectory_data.cpp)
+target_link_libraries(GenerateTrajectoryData PRIVATE MotionPlanner)
+target_compile_options(GenerateTrajectoryData PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
+
 # --- Package Info (optional install logic) ---
 string(TOLOWER ${PROJECT_NAME}/version.h VERSION_HEADER_LOCATION)
 packageProject(

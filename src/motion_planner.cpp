@@ -1,6 +1,5 @@
-#include <motion_planner/motion_planner.h>
-
 #include <iostream>
+#include <motion_planner/motion_planner.hpp>
 
 namespace motion_planner {
 

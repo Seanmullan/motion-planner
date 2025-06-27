@@ -1,8 +1,8 @@
 #include <benchmark/benchmark.h>
-#include <motion_planner/geometry/point.h>
-#include <motion_planner/geometry/spline_lattice.h>
 
 #include <iostream>
+#include <motion_planner/geometry/point.hpp>
+#include <motion_planner/geometry/spline_lattice.hpp>
 
 using namespace motion_planner;
 using namespace motion_planner::geometry;

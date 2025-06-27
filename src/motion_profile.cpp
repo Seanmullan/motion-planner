@@ -1,40 +1,14 @@
-#pragma once
-
 #include <algorithm>
 #include <cmath>
-#include <optional>
-#include <stdexcept>
-#include <vector>
+#include <motion_planner/motion_profile.hpp>
 
 namespace motion_planner {
 
-struct MotionProfileConfig {
-  double min_velocity;
-  double max_velocity;
-  double min_acceleration;
-  double max_acceleration;
-  double min_jerk;
-  double max_jerk;
-};
-
-struct MotionProfileNode {
-  double position;
-  double velocity;
-  double acceleration;
-  double jerk;
-};
-
-enum class MotionProfileMode { Accelerate, Decelerate, Constant };
-
-using MotionProfile = std::vector<MotionProfileNode>;
-
-// Compute motion profile from given jerk sequence
 std::optional<MotionProfile> ComputeMotionProfile(const MotionProfileConfig& config, double v0, double a0, double dt,
                                                   const std::vector<double>& jerk_profile) {
   size_t steps = jerk_profile.size();
   MotionProfile profile(steps + 1);
 
-  // Initialize first node
   profile[0] = {0.0, v0, a0, jerk_profile[0]};
 
   for (size_t i = 0; i < steps; ++i) {
@@ -56,13 +30,11 @@ std::optional<MotionProfile> ComputeMotionProfile(const MotionProfileConfig& con
     profile[i + 1] = {x_next, v_next, a_next, j};
   }
 
-  // Hold last jerk value constant
   profile.back().jerk = profile[steps - 1].jerk;
 
   return profile;
 }
 
-// Generate multiple motion profiles based on mode and jerk magnitudes
 std::vector<MotionProfile> ComputeMotionProfilesForMode(const MotionProfileConfig& config, double v0, double a0,
                                                         double dt, double duration, int num_profiles,
                                                         MotionProfileMode mode) {

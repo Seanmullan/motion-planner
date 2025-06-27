@@ -22,7 +22,7 @@ CPMAddPackage(
 find_package(Boost 1.83 REQUIRED)
 
 # --- Source Files ---
-file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h")
+file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/*.hpp")
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 # --- Compiler settings ---
@@ -37,7 +37,7 @@ set(MOTION_PLANNER_COMPILE_OPTIONS
   -O3
 )
 # --- Core Library Target ---
-add_library(MotionPlanner ${HEADERS} ${SOURCES})
+add_library(MotionPlanner ${SOURCES})
 target_include_directories(MotionPlanner PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}-${PROJECT_VERSION}>
@@ -66,6 +66,10 @@ target_compile_options(MotionPlannerBenchmarks PRIVATE ${MOTION_PLANNER_COMPILE_
 add_executable(GenerateSplineLatticeData scripts/generate_spline_lattice_data.cpp)
 target_link_libraries(GenerateSplineLatticeData PRIVATE MotionPlanner)
 target_compile_options(GenerateSplineLatticeData PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
+
+add_executable(GenerateMotionProfileData scripts/generate_motion_profile_data.cpp)
+target_link_libraries(GenerateMotionProfileData PRIVATE MotionPlanner)
+target_compile_options(GenerateMotionProfileData PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
 
 # --- Package Info (optional install logic) ---
 string(TOLOWER ${PROJECT_NAME}/version.h VERSION_HEADER_LOCATION)

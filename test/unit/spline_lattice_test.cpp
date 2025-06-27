@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
-#include <motion_planner/geometry/spline_lattice.h>
+
+#include <cmath>
+#include <motion_planner/geometry/spline_lattice.hpp>
 
 using namespace motion_planner;
 using namespace motion_planner::geometry;
@@ -14,7 +16,7 @@ TEST(SplineLatticeTest, SingleSpline) {
   std::vector<Spline> splines = ComputeSplineLattice(layers);
   EXPECT_EQ(splines.size(), 1);
 
-  const auto spline = splines.front();
+  const auto& spline = splines.front();
   const auto point = spline(0);
   ASSERT_DOUBLE_EQ(point.x, 0.0);
   ASSERT_DOUBLE_EQ(point.y, 0.0);

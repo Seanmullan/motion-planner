@@ -1,14 +1,10 @@
-#pragma once
-
-#include <vector>
-
-#include "point.h"
-#include "spline.h"
+#include <motion_planner/geometry/spline_lattice.hpp>
 
 namespace motion_planner {
 namespace geometry {
 
-void SplineCartesianProduct(const std::vector<Points>& layers, size_t index, Points& control_points,
+namespace {
+void splineCartesianProduct(const std::vector<Points>& layers, size_t index, Points& control_points,
                             std::vector<Spline>& out_splines) {
   if (index == layers.size()) {
     out_splines.emplace_back(control_points);
@@ -17,10 +13,11 @@ void SplineCartesianProduct(const std::vector<Points>& layers, size_t index, Poi
 
   for (const auto& point : layers[index]) {
     control_points.push_back(point);
-    SplineCartesianProduct(layers, index + 1, control_points, out_splines);
+    splineCartesianProduct(layers, index + 1, control_points, out_splines);
     control_points.pop_back();
   }
 }
+}  // namespace
 
 std::vector<Spline> ComputeSplineLattice(const std::vector<Points>& layers) {
   std::vector<Spline> splines;
@@ -29,7 +26,7 @@ std::vector<Spline> ComputeSplineLattice(const std::vector<Points>& layers) {
   }
 
   Points control_points;
-  SplineCartesianProduct(layers, 0, control_points, splines);
+  splineCartesianProduct(layers, 0, control_points, splines);
   return splines;
 }
 

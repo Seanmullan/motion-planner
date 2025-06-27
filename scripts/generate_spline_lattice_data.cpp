@@ -1,7 +1,6 @@
-#include <motion_planner/geometry/spline_lattice.h>
-
 #include <fstream>
 #include <iostream>
+#include <motion_planner/geometry/spline_lattice.hpp>
 #include <vector>
 
 using namespace motion_planner::geometry;
@@ -18,7 +17,7 @@ void GenerateSplineLatticeData() {
 
   std::ofstream file("spline_lattice_data.csv");
   for (const auto& spline : splines) {
-    for (double s = 0; s <= spline.max_parameter(); s += 0.1) {
+    for (double s = 0; s <= spline.MaxParameter(); s += 0.1) {
       auto p = spline(s);
       file << p.x << "," << p.y << "\n";
     }

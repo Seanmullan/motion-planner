@@ -2,6 +2,8 @@
 #include <motion_planner/geometry/point.h>
 #include <motion_planner/geometry/spline_lattice.h>
 
+#include <iostream>
+
 using namespace motion_planner;
 using namespace motion_planner::geometry;
 
@@ -18,7 +20,10 @@ static std::vector<Points> GenerateLayers(size_t layers, size_t points_per_layer
 }
 
 static void BM_ComputeSplineLattice(benchmark::State& state) {
-  const auto control_layers = GenerateLayers(state.range(0), state.range(1));
+  // Total number of splines will be points_per_layer ^ layers
+  const auto layers = state.range(0);
+  const auto points_per_layer = state.range(1);
+  const auto control_layers = GenerateLayers(layers, points_per_layer);
   for (auto _ : state) {
     auto splines = ComputeSplineLattice(control_layers);
     benchmark::DoNotOptimize(splines);

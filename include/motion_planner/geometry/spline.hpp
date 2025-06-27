@@ -26,6 +26,10 @@ public:
 
   Point Prime(double s) const;
 
+  double Interpolate(double distance) const;
+
+  double ArcLength() const;
+
 private:
   class Impl;
   std::unique_ptr<Impl> impl_;

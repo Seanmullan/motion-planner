@@ -1,3 +1,4 @@
+#include <cmath>
 #include <motion_planner/geometry/point.hpp>
 #include <ostream>
 #include <stdexcept>

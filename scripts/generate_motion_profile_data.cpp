@@ -21,17 +21,17 @@ void WriteProfilesToCSV(const std::string& filename, const MotionProfile& profil
 int main() {
   MotionProfileConfig config;
   config.min_velocity = 0.0;
-  config.max_velocity = 30.0;
+  config.max_velocity = 13.4;
   config.min_acceleration = -3.0;
   config.max_acceleration = 3.0;
-  config.min_jerk = -1.0;
-  config.max_jerk = 1.0;
+  config.min_jerk = -0.5;
+  config.max_jerk = 0.5;
 
-  double v0 = 15.0;
+  double v0 = 5.0;
   double a0 = 0.0;
   double dt = 0.1;
   double duration = 8.0;
-  int num_profiles = 20;
+  int num_profiles = 10;
 
   const std::string filename = "motion_profile_data.csv";
   std::ofstream out(filename);
@@ -41,9 +41,9 @@ int main() {
   struct {
     MotionProfileMode mode;
     std::string name;
-  } modes[] = {{MotionProfileMode::Accelerate, "accelerate"},
-               {MotionProfileMode::Decelerate, "decelerate"},
-               {MotionProfileMode::Constant, "constant"}};
+  } modes[] = {//{MotionProfileMode::Accelerate, "accelerate"},
+               {MotionProfileMode::Decelerate, "decelerate"}};
+  //         {MotionProfileMode::Constant, "constant"}};
 
   for (const auto& m : modes) {
     auto profiles = ComputeMotionProfiles(config, m.mode, v0, a0, dt, duration, num_profiles);

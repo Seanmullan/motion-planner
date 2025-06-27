@@ -1,3 +1,4 @@
+#include <cmath>
 #include <motion_planner/geometry/spline_lattice.hpp>
 
 namespace motion_planner {
@@ -28,6 +29,26 @@ std::vector<Spline> ComputeSplineLattice(const std::vector<Points>& layers) {
   Points control_points;
   splineCartesianProduct(layers, 0, control_points, splines);
   return splines;
+}
+
+std::vector<double> ComputeLatticePositions(const LatticeConfig& config, double max_distance, int segments) {
+  if (segments < config.min_segments) {
+    segments = config.min_segments;
+  }
+
+  double step = max_distance / segments;
+  if (step < config.min_spacing) {
+    segments = static_cast<int>(std::floor(max_distance / config.min_spacing));
+    segments = std::max(segments, config.min_segments);
+    step = max_distance / segments;
+  }
+
+  std::vector<double> positions;
+  for (int i = 0; i <= segments; ++i) {
+    positions.push_back(i * step);
+  }
+
+  return positions;
 }
 
 }  // namespace geometry

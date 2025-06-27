@@ -1,6 +1,7 @@
 #include <chrono>
 #include <fstream>
 #include <iostream>
+#include <motion_planner/geometry/algorithm.hpp>
 #include <motion_planner/geometry/point.hpp>
 #include <motion_planner/geometry/spline_lattice.hpp>
 #include <motion_planner/motion_profile.hpp>
@@ -29,21 +30,40 @@ void WriteTrajectoryToCSV(const std::string& filename, const Trajectory& traj, i
   }
 }
 
+const MotionProfile* FindProfileWithMaxFinalPosition(const std::vector<MotionProfile>& profiles) {
+  if (profiles.empty()) return nullptr;
+
+  const MotionProfile* max_profile = nullptr;
+  double max_position = -std::numeric_limits<double>::infinity();
+
+  for (const auto& p : profiles) {
+    if (p.profile.empty()) continue;  // skip if profile is empty
+
+    double pos = p.profile.back().position;
+    if (pos > max_position) {
+      max_position = pos;
+      max_profile = &p;
+    }
+  }
+
+  return max_profile;
+}
+
 int main() {
   // 2. Motion profile config
   MotionProfileConfig config;
   config.min_velocity = 0.0;
-  config.max_velocity = 10.0;
-  config.min_acceleration = -3.0;
-  config.max_acceleration = 3.0;
-  config.min_jerk = -1.0;
-  config.max_jerk = 1.0;
+  config.max_velocity = 13.4;
+  config.min_acceleration = -4.0;
+  config.max_acceleration = 4.0;
+  config.min_jerk = -0.5;
+  config.max_jerk = 0.5;
 
-  double v0 = 0.0;
+  double v0 = 8.0;
   double a0 = 0.0;
   double dt = 0.1;
   double duration = 8.0;
-  int num_profiles = 20;
+  int num_profiles = 10;
 
   // 3. Output file setup
   const std::string filename = "trajectories.csv";
@@ -56,18 +76,23 @@ int main() {
   const auto profiles = CombineMotionProfiles(
       {ComputeMotionProfiles(config, MotionProfileMode::Accelerate, v0, a0, dt, duration, num_profiles),
        ComputeMotionProfiles(config, MotionProfileMode::Decelerate, v0, a0, dt, duration, num_profiles),
-       ComputeMotionProfiles(config, MotionProfileMode::Constant, v0, a0, dt, duration, num_profiles)});
+       ComputeMotionProfiles(config, MotionProfileMode::Constant, v0, a0, dt, duration, 1)});
+
+  // const auto profiles
+  //     = ComputeMotionProfiles(config, MotionProfileMode::Decelerate, v0, a0, dt, duration, num_profiles);
+
+  const auto max_distance = FindProfileWithMaxFinalPosition(profiles)->profile.back().position;
+  const auto lattice_positions = ComputeLatticePositions(LatticeConfig(), max_distance + 1.0, 3);
 
   std::vector<Points> layers = {
       {Point(0, 0)},
       {Point(0, 2)},
-      {Point(-2, 10), Point(-1, 10), Point(0, 10), Point(1, 10), Point(2, 10)},
-      {Point(-2, 20), Point(-1, 20), Point(0, 20), Point(1, 20), Point(2, 20)},
-      {Point(-2, 30), Point(-1, 30), Point(0, 30), Point(1, 30), Point(2, 30)},
-      // {Point(-2, 50), Point(-1, 50), Point(0, 50), Point(1, 50), Point(2, 50)},
+      DistributePoints(Point(-2, lattice_positions[1]), Point(2, lattice_positions[1]), 4),
+      DistributePoints(Point(-2, lattice_positions[2]), Point(2, lattice_positions[2]), 4),
+      DistributePoints(Point(-2, lattice_positions[3]), Point(2, lattice_positions[3]), 4),
   };
-  const auto splines = ComputeSplineLattice(layers);
 
+  const auto splines = ComputeSplineLattice(layers);
   const auto trajectories = ComputeTrajectories(profiles, splines);
 
   const auto end = std::chrono::high_resolution_clock::now();

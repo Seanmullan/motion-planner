@@ -3,10 +3,7 @@ name: MacOS
 on:
   push:
     branches:
-      - main
-  pull_request:
-    branches:
-      - main
+      - '**'
 
 env:
   CTEST_OUTPUT_ON_FAILURE: 1
@@ -35,18 +32,24 @@ jobs:
             /usr/local/bin/brew
           key: homebrew-cache-${{ runner.os }}-${{ hashFiles('.github/workflows/macos.yml') }}
 
-      - name: Install Boost
+      - name: Install Dependencies
         run: |
           brew update
           brew install boost
 
-      - name: Configure
-        run: cmake -Stest -Bbuild -DCMAKE_BUILD_TYPE=Debug
-
       - name: Build
-        run: cmake --build build -j4
+        run: |
+          mkdir build
+          cd build
+          cmake ..
+          cmake --build . -j8
 
       - name: Test
         run: |
           cd build
-          ctest --build-config Debug
+          ctest --output-on-failure
+
+      - name: Benchmark
+        run: |
+          cd build
+          ./MotionPlannerBenchmarks

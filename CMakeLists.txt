@@ -1,62 +1,69 @@
 cmake_minimum_required(VERSION 3.14...3.22)
 
-# ---- Project ----
+project(MotionPlanner VERSION 1.0 LANGUAGES CXX)
 
-project(
-  MotionPlanner
-  VERSION 1.0
-  LANGUAGES CXX
-)
-
-# ---- Include guards ----
-
+# --- In-source build guard ---
 if(PROJECT_SOURCE_DIR STREQUAL PROJECT_BINARY_DIR)
-  message(
-    FATAL_ERROR
-      "In-source builds not allowed. Please make a new directory (called a build directory) and run CMake from there."
-  )
+  message(FATAL_ERROR "In-source builds not allowed. Use a separate build directory.")
 endif()
 
-# ---- Add dependencies via CPM ----
-# see https://github.com/TheLartians/CPM.cmake for more info
-
+# --- Dependencies ---
 include(cmake/CPM.cmake)
-
-# PackageProject.cmake will be used to make our target installable
 CPMAddPackage("gh:TheLartians/PackageProject.cmake@1.8.0")
-
-# Boost
-find_package(Boost 1.83 REQUIRED)
-
-# ---- Add source files ----
-
-file(GLOB_RECURSE headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h")
-file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-
-# ---- Create library ----
-
-add_library(${PROJECT_NAME} ${headers} ${sources})
-set_target_properties(${PROJECT_NAME} PROPERTIES CXX_STANDARD 17)
-
-# being a cross-platform target, we enforce standards conformance on MSVC
-target_compile_options(${PROJECT_NAME} PUBLIC "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/permissive->")
-
-# Link dependencies
-target_link_libraries(${PROJECT_NAME} PRIVATE)
-
-target_include_directories(
-  ${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
-                         $<INSTALL_INTERFACE:include/${PROJECT_NAME}-${PROJECT_VERSION}>
-  ${Boost_INCLUDE_DIRS}
+CPMAddPackage("gh:google/googletest@1.17.0")
+CPMAddPackage(
+  NAME benchmark
+  GITHUB_REPOSITORY google/benchmark
+  GIT_TAG v1.8.4
+  OPTIONS "BENCHMARK_ENABLE_TESTING Off"
 )
 
-# ---- Create an installable target ----
-# this allows users to install and find the library via `find_package()`.
+# --- Boost (optional if you're using it elsewhere) ---
+find_package(Boost 1.83 REQUIRED)
 
-# the location where the project's version header will be placed should match the project's regular
-# header paths
+# --- Source Files ---
+file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/*.h")
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+
+# --- Compiler settings ---
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(MOTION_PLANNER_COMPILE_OPTIONS
+  -Wall
+  -Wextra
+  -Wpedantic
+  -Werror
+  -O3
+)
+# --- Core Library Target ---
+add_library(MotionPlanner ${HEADERS} ${SOURCES})
+target_include_directories(MotionPlanner PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include/${PROJECT_NAME}-${PROJECT_VERSION}>
+  ${Boost_INCLUDE_DIRS}
+)
+target_compile_options(MotionPlanner PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
+
+# --- Unit Tests ---
+file(GLOB TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/test/unit/*.cpp)
+add_executable(MotionPlannerTests ${TEST_SOURCES})
+target_link_libraries(MotionPlannerTests PRIVATE MotionPlanner gtest_main)
+target_compile_options(MotionPlannerTests PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
+
+# --- Register tests ---
+enable_testing()
+include(GoogleTest)
+gtest_discover_tests(MotionPlannerTests)
+
+# --- Benchmarks ---
+file(GLOB BENCHMARK_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/test/benchmark/*.cpp)
+add_executable(MotionPlannerBenchmarks ${BENCHMARK_SOURCES})
+target_link_libraries(MotionPlannerBenchmarks PRIVATE MotionPlanner benchmark::benchmark)
+target_compile_options(MotionPlannerBenchmarks PRIVATE ${MOTION_PLANNER_COMPILE_OPTIONS})
+
+# --- Package Info (optional install logic) ---
 string(TOLOWER ${PROJECT_NAME}/version.h VERSION_HEADER_LOCATION)
-
 packageProject(
   NAME ${PROJECT_NAME}
   VERSION ${PROJECT_VERSION}

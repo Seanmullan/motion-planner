@@ -1,3 +1,4 @@
+#include <cmath>
 #include <motion_planner/geometry/point.hpp>
 #include <ostream>
 #include <stdexcept>
@@ -33,6 +34,10 @@ const double& Point::operator[](std::size_t i) const {
   if (i == 0) return x;
   if (i == 1) return y;
   throw std::out_of_range("Point index out of range");
+}
+
+double Point::normalize() const {
+  return std::atan2(y, x);
 }
 
 std::size_t Point::size() const {

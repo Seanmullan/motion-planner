@@ -16,27 +16,30 @@ struct MotionProfileConfig {
 };
 
 struct MotionProfileNode {
+  double t;
   double position;
   double velocity;
   double acceleration;
   double jerk;
 };
-using MotionProfile = std::vector<MotionProfileNode>;
-
 enum class MotionProfileMode { Accelerate, Decelerate, Constant };
+
+struct MotionProfile {
+  std::vector<MotionProfileNode> profile;
+  MotionProfileMode mode;
+};
 
 /**
  * @brief Compute a single motion profile based on jerk inputs
  */
-std::optional<MotionProfile> ComputeMotionProfile(const MotionProfileConfig& config, double v0, double a0, double dt,
-                                                  const std::vector<double>& jerk_profile);
+std::vector<MotionProfileNode> ComputeMotionProfileNodes(const MotionProfileConfig& config, double v0, double a0,
+                                                         double dt, const std::vector<double>& jerk_profile);
 
 /**
  * @brief Generate multiple profiles with different jerk magnitudes based on mode
  */
-std::vector<MotionProfile> ComputeMotionProfilesForMode(const MotionProfileConfig& config, double v0, double a0,
-                                                        double dt, double duration, int num_profiles,
-                                                        MotionProfileMode mode);
+std::vector<MotionProfile> ComputeMotionProfiles(const MotionProfileConfig& config, MotionProfileMode mode, double v0,
+                                                 double a0, double dt, double duration, int num_profiles);
 
 /**
  * @brief Combine multiple groups of profiles into one flat list

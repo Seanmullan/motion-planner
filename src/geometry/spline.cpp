@@ -7,7 +7,7 @@ namespace geometry {
 namespace {
 static constexpr double ALPHA = 0.75;
 static constexpr bool CLOSED = false;
-static constexpr double ARC_DELTA = 0.1;
+static constexpr double ARC_DELTA = 0.2;
 }  // namespace
 
 class Spline::Impl {
@@ -66,7 +66,6 @@ public:
 
 private:
   boost::math::catmull_rom<Point, Points> spline_;
-
   std::vector<std::pair<double, double>> arc_length_table_;
   double total_length_ = 0.0;
 

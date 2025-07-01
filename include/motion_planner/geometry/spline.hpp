@@ -35,5 +35,7 @@ private:
   std::unique_ptr<Impl> impl_;
 };
 
+using SplinePtr = std::unique_ptr<Spline>;
+
 }  // namespace geometry
 }  // namespace motion_planner

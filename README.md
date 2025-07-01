@@ -2,10 +2,8 @@
 
 ### Build
 ```bash
-mkdir build
-cd build
-cmake ..
-cmake --build . -j8
+cmake -DCMAKE_BUILD_TYPE=Release -B build -S .
+cmake --build build --config Release -j8
 ```
 
 ### Unit Test

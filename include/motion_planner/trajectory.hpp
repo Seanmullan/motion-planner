@@ -28,11 +28,16 @@ struct TrajectoryNode {
 struct Trajectory {
   std::vector<TrajectoryNode> trajectory;
   MotionProfileMode mode;
+
+  Trajectory(std::vector<TrajectoryNode> traj, MotionProfileMode m) : trajectory(std::move(traj)), mode(m) {
+  }
 };
 
-Trajectory ComputeTrajectory(const MotionProfile& motion_profile, const geometry::Spline& spline);
+using TrajectoryPtr = std::unique_ptr<Trajectory>;
 
-std::vector<Trajectory> ComputeTrajectories(const std::vector<MotionProfile>& motion_profiles,
-                                            const std::vector<geometry::Spline>& splines);
+TrajectoryPtr ComputeTrajectory(const MotionProfile& motion_profile, const geometry::SplinePtr& spline);
+
+std::vector<TrajectoryPtr> ComputeTrajectories(const std::vector<MotionProfile>& motion_profiles,
+                                               const std::vector<geometry::SplinePtr>& splines);
 
 }  // namespace motion_planner

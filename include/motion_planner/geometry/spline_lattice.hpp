@@ -16,7 +16,7 @@ struct LatticeConfig {
 /**
  * @brief Computes the full set of splines formed by the cartesian product of control point layers.
  */
-std::vector<SplinePtr> ComputeSplineLattice(const std::vector<Points>& layers);
+std::vector<Spline> ComputeSplineLattice(const std::vector<Points>& layers);
 
 std::vector<double> ComputeLatticePositions(const LatticeConfig& config, double max_distance, int segments);
 

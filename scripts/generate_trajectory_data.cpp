@@ -11,9 +11,9 @@
 using namespace motion_planner::geometry;
 using namespace motion_planner;
 
-void WriteTrajectoryToCSV(const std::string& filename, const TrajectoryPtr& traj, int trajectory_id) {
+void WriteTrajectoryToCSV(const std::string& filename, const Trajectory& traj, int trajectory_id) {
   std::string mode_name;
-  switch (traj->mode) {
+  switch (traj.mode) {
     case MotionProfileMode::Accelerate:
       mode_name = "accelerate";
       break;
@@ -24,7 +24,7 @@ void WriteTrajectoryToCSV(const std::string& filename, const TrajectoryPtr& traj
       mode_name = "constant";
   };
   std::ofstream out(filename, std::ios::app);
-  for (const auto& node : traj->trajectory) {
+  for (const auto& node : traj.trajectory) {
     out << mode_name << ',' << trajectory_id << ',' << node.t << ',' << node.position.x << ',' << node.position.y << ','
         << node.velocity << ',' << node.acceleration << ',' << node.jerk << ',' << node.yaw << '\n';
   }

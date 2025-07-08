@@ -45,21 +45,21 @@ std::vector<Points> generateControlPointCombinations(const std::vector<Points>& 
   return combinations;
 }
 
-std::vector<SplinePtr> buildSplinesFromControlPoints(const std::vector<Points>& combinations) {
+std::vector<Spline> buildSplinesFromControlPoints(const std::vector<Points>& combinations) {
   const size_t num_threads
       = std::min(std::thread::hardware_concurrency(), static_cast<unsigned int>(combinations.size()));
   const size_t chunk_size = (combinations.size() + num_threads - 1) / num_threads;
 
-  std::vector<SplinePtr> splines(combinations.size());
+  std::vector<Spline> splines(combinations.size());
   std::vector<std::future<void>> futures;
 
   for (size_t t = 0; t < num_threads; ++t) {
-    size_t start = t * chunk_size;
-    size_t end = std::min(start + chunk_size, combinations.size());
+    const size_t start = t * chunk_size;
+    const size_t end = std::min(start + chunk_size, combinations.size());
 
     futures.emplace_back(std::async(std::launch::async, [start, end, &combinations, &splines]() {
       for (size_t i = start; i < end; ++i) {
-        splines[i] = std::make_unique<Spline>(combinations[i]);
+        splines[i] = Spline(combinations[i]);
       }
     }));
   }
@@ -71,7 +71,7 @@ std::vector<SplinePtr> buildSplinesFromControlPoints(const std::vector<Points>& 
 }
 }  // namespace
 
-std::vector<SplinePtr> ComputeSplineLattice(const std::vector<Points>& layers) {
+std::vector<Spline> ComputeSplineLattice(const std::vector<Points>& layers) {
   const auto control_point_sets = generateControlPointCombinations(layers);
   return buildSplinesFromControlPoints(control_point_sets);
 }

@@ -7,7 +7,7 @@ namespace geometry {
 namespace {
 static constexpr double ALPHA = 0.75;
 static constexpr bool CLOSED = false;
-static constexpr double ARC_DELTA = 0.2;
+static constexpr double ARC_DELTA = 0.1;
 }  // namespace
 
 class Spline::Impl {
@@ -46,16 +46,16 @@ public:
       return it->first;
     }
 
-    auto next = it;
-    auto prev = std::prev(it);
+    const auto next = it;
+    const auto prev = std::prev(it);
 
-    double t0 = prev->first;
-    double t1 = next->first;
-    double d0 = prev->second;
-    double d1 = next->second;
+    const double t0 = prev->first;
+    const double t1 = next->first;
+    const double d0 = prev->second;
+    const double d1 = next->second;
 
-    double ratio = (distance - d0) / (d1 - d0);
-    double t = t0 + ratio * (t1 - t0);
+    const double ratio = (distance - d0) / (d1 - d0);
+    const double t = t0 + ratio * (t1 - t0);
 
     return t;
   }
@@ -90,6 +90,9 @@ private:
     total_length_ = accumulated;
   }
 };
+
+Spline::Spline() : impl_(nullptr) {
+}
 
 Spline::Spline(Points pts) : impl_(std::make_unique<Impl>(std::move(pts))) {
 }

@@ -26,10 +26,10 @@ struct TrajectoryNode {
 };
 
 struct Trajectory {
-  std::vector<TrajectoryNode> trajectory;
+  const std::vector<TrajectoryNode>& trajectory;
   MotionProfileMode mode;
 
-  Trajectory(std::vector<TrajectoryNode> traj, MotionProfileMode m) : trajectory(std::move(traj)), mode(m) {
+  Trajectory(const std::vector<TrajectoryNode>& traj, MotionProfileMode m) : trajectory(traj), mode(m) {
   }
 };
 

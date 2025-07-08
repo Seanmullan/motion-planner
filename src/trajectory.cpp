@@ -36,6 +36,8 @@ TrajectoryPtr ComputeTrajectory(const MotionProfile& motion_profile, const geome
 
 std::vector<TrajectoryPtr> ComputeTrajectories(const std::vector<MotionProfile>& motion_profiles,
                                                const std::vector<geometry::SplinePtr>& splines) {
+  const auto start = std::chrono::high_resolution_clock::now();
+
   size_t num_motion_profiles = motion_profiles.size();
   size_t num_splines = splines.size();
   size_t total_count = num_motion_profiles * num_splines;
@@ -45,7 +47,6 @@ std::vector<TrajectoryPtr> ComputeTrajectories(const std::vector<MotionProfile>&
     return trajectories;
   }
 
-  // Parallelize over splines now:
   const size_t num_threads = std::min(std::thread::hardware_concurrency(), static_cast<unsigned int>(num_splines));
   const size_t chunk_size = (num_splines + num_threads - 1) / num_threads;
 
@@ -67,6 +68,11 @@ std::vector<TrajectoryPtr> ComputeTrajectories(const std::vector<MotionProfile>&
   }
 
   for (auto& f : futures) f.get();
+
+  const auto end = std::chrono::high_resolution_clock::now();
+  const auto duration_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+
+  std::cout << "Computed " << trajectories.size() << " trajectories in " << duration_ms.count() << " ms\n";
 
   return trajectories;
 }

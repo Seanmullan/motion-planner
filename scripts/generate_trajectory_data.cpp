@@ -12,6 +12,8 @@ using namespace motion_planner::geometry;
 using namespace motion_planner;
 
 void WriteTrajectoryToCSV(const std::string& filename, const TrajectoryPtr& traj, int trajectory_id) {
+  std::cout << "Writing trajectory " << trajectory_id << " with mode " << static_cast<int>(traj->mode) << " to "
+            << filename << std::endl;
   std::string mode_name;
   switch (traj->mode) {
     case MotionProfileMode::Accelerate:

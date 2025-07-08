@@ -17,7 +17,7 @@ void GenerateSplineLatticeData() {
 
   std::ofstream file("spline_lattice_data.csv");
   for (const auto& spline : splines) {
-    for (double s = 0; s <= spline.MaxParameter(); s += 0.1) {
+    for (double s = 0; s <= spline.ArcLength(); s += 0.1) {
       auto p = spline(s);
       file << p.x << "," << p.y << "\n";
     }

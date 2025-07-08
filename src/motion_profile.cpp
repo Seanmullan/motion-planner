@@ -12,8 +12,8 @@ std::vector<MotionProfileNode> ComputeMotionProfileNodes(const MotionProfileConf
   profile[0] = {0.0, 0.0, v0, a0, jerk_profile[0]};
 
   for (size_t i = 0; i < steps; ++i) {
-    double j = jerk_profile[i];
-    double a_next = profile[i].acceleration + j * dt;
+    const double j = jerk_profile[i];
+    const double a_next = profile[i].acceleration + j * dt;
 
     if (a_next < config.min_acceleration || a_next > config.max_acceleration) {
       return {};
@@ -37,8 +37,8 @@ std::vector<MotionProfileNode> ComputeMotionProfileNodes(const MotionProfileConf
 
 std::vector<MotionProfile> ComputeMotionProfiles(const MotionProfileConfig& config, MotionProfileMode mode, double v0,
                                                  double a0, double dt, double duration, int num_profiles) {
-  size_t steps = static_cast<size_t>(duration / dt);
-  size_t phase = steps / 3;
+  const size_t steps = static_cast<size_t>(duration / dt);
+  const size_t phase = steps / 3;
 
   std::vector<MotionProfile> results;
 

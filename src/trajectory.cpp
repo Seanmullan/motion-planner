@@ -11,9 +11,12 @@ TrajectoryNode::TrajectoryNode(double t, const geometry::Point& position, double
     : t(t), position(position), velocity(velocity), acceleration(acceleration), jerk(jerk), yaw(yaw) {
 }
 
+Trajectory::Trajectory(std::vector<TrajectoryNode> traj, MotionProfileMode m) : trajectory(std::move(traj)), mode(m) {
+}
+
 Trajectory ComputeTrajectory(const MotionProfile& motion_profile, const geometry::Spline& spline) {
   if (motion_profile.profile.empty()) {
-    return Trajectory{};
+    return Trajectory({}, motion_profile.mode);
   }
   if (motion_profile.profile.back().position > spline.ArcLength()) {
     throw std::invalid_argument("Motion profile position " + std::to_string(motion_profile.profile.back().position)
@@ -31,34 +34,40 @@ Trajectory ComputeTrajectory(const MotionProfile& motion_profile, const geometry
                                   profile_node.jerk, yaw);
   }
 
-  return {trajectory_nodes, motion_profile.mode};
+  return Trajectory(std::move(trajectory_nodes), motion_profile.mode);
 }
 
-std::vector<Trajectory> ComputeTrajectories(const std::vector<MotionProfile>& motion_profiles,
-                                            const std::vector<geometry::Spline>& splines) {
-  std::vector<std::future<std::vector<Trajectory>>> futures;
-
-  for (const auto& motion_profile : motion_profiles) {
-    futures.emplace_back(std::async(std::launch::async, [&motion_profile, &splines]() {
-      std::vector<Trajectory> results;
-      if (motion_profile.profile.empty()) return results;
-
-      for (const auto& spline : splines) {
-        if (motion_profile.profile.back().position > spline.ArcLength()) continue;
-
-        results.push_back(ComputeTrajectory(motion_profile, spline));
-      }
-      return results;
-    }));
+Trajectories ComputeTrajectories(const std::vector<MotionProfile>& motion_profiles,
+                                 const std::vector<geometry::Spline>& splines) {
+  const size_t num_motion_profiles = motion_profiles.size();
+  const size_t num_splines = splines.size();
+  const size_t total_count = num_motion_profiles * num_splines;
+  if (total_count == 0) {
+    return Trajectories();
   }
 
-  std::vector<Trajectory> trajectories;
+  Trajectories trajectories(total_count);
+  const size_t num_threads = std::min(std::thread::hardware_concurrency(), static_cast<unsigned int>(num_splines));
+  const size_t chunk_size = (num_splines + num_threads - 1) / num_threads;
+  std::vector<std::future<void>> futures;
+
+  for (size_t t = 0; t < num_threads; ++t) {
+    const size_t start = t * chunk_size;
+    const size_t end = std::min(start + chunk_size, num_splines);
+
+    futures.emplace_back(
+        std::async(std::launch::async, [start, end, &motion_profiles, &splines, &trajectories, num_motion_profiles]() {
+          for (size_t j = start; j < end; ++j) {
+            for (size_t i = 0; i < num_motion_profiles; ++i) {
+              const size_t idx = i + j * num_motion_profiles;
+              trajectories[idx] = ComputeTrajectory(motion_profiles[i], splines[j]);
+            }
+          }
+        }));
+  }
   for (auto& f : futures) {
-    auto local_results = f.get();
-    trajectories.insert(trajectories.end(), std::make_move_iterator(local_results.begin()),
-                        std::make_move_iterator(local_results.end()));
+    f.get();
   }
-
   return trajectories;
 }
 

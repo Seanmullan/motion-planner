@@ -21,6 +21,7 @@ struct TrajectoryNode {
   double jerk;
   double yaw;
 
+  TrajectoryNode() = default;
   TrajectoryNode(double t, const geometry::Point& position, double velocity, double acceleration, double jerk,
                  double yaw);
 };
@@ -28,11 +29,15 @@ struct TrajectoryNode {
 struct Trajectory {
   std::vector<TrajectoryNode> trajectory;
   MotionProfileMode mode;
+
+  Trajectory() = default;
+  Trajectory(std::vector<TrajectoryNode> traj, MotionProfileMode m);
 };
+using Trajectories = std::vector<Trajectory>;
 
 Trajectory ComputeTrajectory(const MotionProfile& motion_profile, const geometry::Spline& spline);
 
-std::vector<Trajectory> ComputeTrajectories(const std::vector<MotionProfile>& motion_profiles,
-                                            const std::vector<geometry::Spline>& splines);
+Trajectories ComputeTrajectories(const std::vector<MotionProfile>& motion_profiles,
+                                 const std::vector<geometry::Spline>& splines);
 
 }  // namespace motion_planner

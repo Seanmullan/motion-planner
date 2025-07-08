@@ -13,6 +13,7 @@ namespace geometry {
  */
 class Spline {
 public:
+  explicit Spline();
   explicit Spline(Points pts);
   ~Spline();
   Spline(const Spline&) = delete;
@@ -34,6 +35,5 @@ private:
   class Impl;
   std::unique_ptr<Impl> impl_;
 };
-
 }  // namespace geometry
 }  // namespace motion_planner

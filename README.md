@@ -20,7 +20,7 @@ Geometry and motion samples are combined into full spatiotemporal trajectories.
 Modular scoring of each candidate trajectory with terms such as:
 - Curvature and curvature rate
 - Lateral/longitudinal deviation
-- Jerk and smoothness
+- Jerk off and smoothness
 - Progress toward goal
 - Collision or near-collision metrics
 
